@@ -1,17 +1,114 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Food Loop: provider</title>
+  <meta name="theme-color" content="#f6f7f2">
+  <title>FoodLoop | Provider workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/provider.css">
+  <script src="/js/common/common.js" defer></script>
+  <script src="/js/provider.js" defer></script>
 </head>
 <body>
-  <header><strong id="welcome">Food Loop</strong><button id="logout">Log out</button></header>
-  <main class="screen">
-    <h1>My food listings</h1>
-    <p>You have not posted any food yet.</p>
-  </main>
-  <script src="/js/common/common.js"></script>
+  <div class="team-authbar"><strong id="welcome">FoodLoop</strong><button id="logout" type="button">Log out</button></div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="FoodLoop home">
+        <span class="brand-mark" aria-hidden="true">f</span><span>foodloop<span class="brand-period">.</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon">⌂</span> Overview</button>
+        <button class="nav-item" data-view="listings"><span class="nav-icon">▤</span> My listings <span class="nav-count" id="navListingCount">0</span></button>
+        <button class="nav-item" data-view="reservations"><span class="nav-icon">◷</span> Reservations</button>
+        <button class="nav-item" data-view="waste"><span class="nav-icon">♧</span> Waste log</button>
+        <button class="nav-item" data-view="feedback"><span class="nav-icon">☆</span> Feedback</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">?</span><div><strong>Need a hand?</strong><p>Visit the provider guide</p></div><span class="arrow">↗</span></div>
+        <div class="profile"><div class="avatar">FC</div><div class="profile-copy"><strong>Campus Café</strong><span>Food provider</span></div><button class="more-button" aria-label="Account options">···</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-right"><span class="approved-pill"><span></span> Provider approved</span><button class="icon-button" aria-label="Notifications">♧<i></i></button><div class="mini-avatar">FC</div></div>
+      </header>
+      <section class="page-wrap">
+        <section class="view active" id="overviewView">
+          <div class="welcome-row"><div><p class="eyebrow" id="todayLabel"></p><h1>Provider workspace <span class="wave">✳</span></h1><p class="subheading">Here’s what’s happening with your food listings today.</p></div><button class="button button-primary" data-action="new-listing"><span class="plus">+</span> Create listing</button></div>
+          <div class="provider-demo-note"><strong>Frontend demo</strong><span>Provider API routes are not in the current team project yet. Changes are saved in this browser only.</span></div>
+          <div class="stat-grid">
+            <article class="stat-card"><div class="stat-top"><span>Active listings</span><span class="stat-icon mint">▤</span></div><div class="stat-value" id="statActive">—</div><div class="stat-foot"><span class="foot-dot green-dot"></span> Available for reservation</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Reservations today</span><span class="stat-icon peach">◷</span></div><div class="stat-value" id="statReservations">—</div><div class="stat-foot"><span class="text-link" data-goto="reservations">View reservations <span>→</span></span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Meals saved</span><span class="stat-icon lavender">♡</span></div><div class="stat-value">128</div><div class="stat-foot"><span class="trend">↑ 18%</span> this month</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Food waste logged</span><span class="stat-icon yellow">♧</span></div><div class="stat-value" id="statWaste">—</div><div class="stat-foot">kg recorded this month</div></article>
+          </div>
+          <div class="content-grid">
+            <section class="panel listing-panel"><div class="panel-heading"><div><h2>Your listings</h2><p>Keep an eye on what’s available</p></div><button class="text-button" data-goto="listings">View all <span>→</span></button></div><div id="overviewListings" class="compact-list"></div></section>
+            <section class="panel activity-panel"><div class="panel-heading"><div><h2>Today’s activity</h2><p>Latest reservation updates</p></div><span class="live-tag"><span></span> LIVE</span></div><div id="overviewActivity" class="activity-list"></div></section>
+          </div>
+          <section class="impact-banner"><div class="impact-spark">✳</div><div><h2>Every listing makes a difference.</h2><p>Your café has helped keep 128 meals out of the bin this month. Thank you for being part of the loop.</p></div><div class="impact-number">128 <span>meals saved</span></div></section>
+        </section>
+
+        <section class="view" id="listingsView">
+          <div class="page-title-row"><div><p class="eyebrow">YOUR INVENTORY</p><h1>My listings</h1><p class="subheading">Create and manage your available surplus food.</p></div><button class="button button-primary" data-action="new-listing"><span class="plus">+</span> Create listing</button></div>
+          <div class="toolbar"><label class="search-box"><span>⌕</span><input id="listingSearch" type="search" placeholder="Search your listings" aria-label="Search your listings"></label><label class="select-wrap"><span class="sr-only">Filter listings by status</span><select id="listingFilter"><option value="all">All statuses</option><option value="Available">Available</option><option value="Fully reserved">Fully reserved</option><option value="Expired">Expired</option></select></label></div>
+          <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>FOOD LISTING</th><th>QUANTITY</th><th>COLLECTION BY</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="listingRows"></tbody></table></div><div id="listingEmpty" class="empty-state hidden"><div class="empty-icon">▤</div><h3>No listings found</h3><p>Try another search, or create a listing to share surplus food.</p><button class="button button-primary" data-action="new-listing">Create listing</button></div></div>
+        </section>
+
+        <section class="view" id="reservationsView">
+          <div class="page-title-row"><div><p class="eyebrow">PICKUPS & COLLECTIONS</p><h1>Reservations</h1><p class="subheading">See who’s collecting and confirm completed pickups.</p></div></div>
+          <div class="toolbar"><label class="search-box"><span>⌕</span><input id="reservationSearch" type="search" placeholder="Search name or food" aria-label="Search reservations"></label></div>
+          <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>STUDENT / STAFF</th><th>FOOD LISTING</th><th>QUANTITY</th><th>PICKUP WINDOW</th><th>STATUS</th><th><span class="sr-only">Action</span></th></tr></thead><tbody id="reservationRows"></tbody></table></div><div id="reservationEmpty" class="empty-state hidden"><div class="empty-icon">◷</div><h3>No reservations found</h3><p>Reservations for your listings will show up here.</p></div></div>
+        </section>
+
+        <section class="view" id="wasteView">
+          <div class="page-title-row"><div><p class="eyebrow">HELP REDUCE FOOD WASTE</p><h1>Waste log</h1><p class="subheading">Record surplus that could not be collected or redistributed.</p></div><button class="button button-primary" data-action="new-waste"><span class="plus">+</span> Log food waste</button></div>
+          <div class="stat-grid waste-summary"><article class="stat-card"><div class="stat-top"><span>Total logged</span><span class="stat-icon yellow">♧</span></div><div class="stat-value" id="wasteTotal">—</div><div class="stat-foot">kg recorded</div></article><article class="stat-card"><div class="stat-top"><span>Entries this month</span><span class="stat-icon mint">▤</span></div><div class="stat-value" id="wasteEntries">—</div><div class="stat-foot">Waste records submitted</div></article></div>
+          <div class="panel table-panel"><div class="panel-heading table-heading"><div><h2>Recent entries</h2><p>Your submitted waste records</p></div></div><div class="table-scroll"><table><thead><tr><th>FOOD ITEM</th><th>QUANTITY</th><th>REASON</th><th>DATE LOGGED</th></tr></thead><tbody id="wasteRows"></tbody></table></div><div id="wasteEmpty" class="empty-state hidden"><h3>No waste entries yet</h3><p>Log an entry when surplus food cannot be used.</p></div></div>
+        </section>
+
+        <section class="view" id="feedbackView">
+          <div class="page-title-row"><div><p class="eyebrow">FROM YOUR COMMUNITY</p><h1>Feedback</h1><p class="subheading">A little appreciation goes a long way.</p></div><div class="rating-summary"><strong>4.9</strong><span class="stars">★★★★★</span><span>average rating</span></div></div>
+          <div id="feedbackCards" class="feedback-grid"></div>
+        </section>
+      </section>
+      <footer class="footer"><span>© 2026 FoodLoop</span><span>Small actions. Less waste. Better campus.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog">×</button>
+      <div class="modal-symbol" id="modalSymbol">✳</div><h2 id="modalTitle">Create a food listing</h2><p id="modalDescription" class="modal-description">Let students and staff know what’s available for pickup.</p>
+      <form id="listingForm" class="form-stack" novalidate>
+        <input type="hidden" id="editListingId">
+        <label>Food name <span class="required">*</span><input id="foodName" name="foodName" required maxlength="70" placeholder="e.g. Fresh vegetable wraps"><small class="field-error" id="foodNameError"></small></label>
+        <label>Description <span class="required">*</span><textarea id="foodDescription" name="description" required maxlength="240" rows="3" placeholder="Describe ingredients, portions, or allergen information"></textarea><small class="field-error" id="foodDescriptionError"></small></label>
+        <div class="form-row"><label>Quantity (portions) <span class="required">*</span><input id="foodQuantity" name="quantity" type="number" min="1" step="1" required placeholder="e.g. 8"><small class="field-error" id="foodQuantityError"></small></label><label>Pickup location <span class="required">*</span><input id="foodLocation" name="location" required maxlength="100" placeholder="e.g. Main Café counter"><small class="field-error" id="foodLocationError"></small></label></div>
+        <label>Collection deadline <span class="required">*</span><input id="foodDeadline" name="deadline" type="datetime-local" required><small class="field-error" id="foodDeadlineError"></small></label>
+        <div class="form-note"><span>ⓘ</span> Your listing will be shown as available after you publish it.</div>
+        <div class="form-actions"><button type="button" class="button button-quiet" id="formCancel">Cancel</button><button type="submit" class="button button-primary" id="listingSubmit">Publish listing <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop hidden" id="wasteBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="wasteModalTitle" aria-describedby="wasteModalDescription">
+      <button class="modal-close" id="wasteModalClose" aria-label="Close dialog">×</button>
+      <div class="modal-symbol">♧</div><h2 id="wasteModalTitle">Log food waste</h2><p id="wasteModalDescription" class="modal-description">Record surplus that could not be used or collected.</p>
+      <form id="wasteForm" class="form-stack" novalidate>
+        <label>Food item <span class="required">*</span><input id="wasteItem" required maxlength="70" placeholder="e.g. Mixed salad greens"><small class="field-error" id="wasteItemError"></small></label>
+        <div class="form-row"><label>Quantity (kg) <span class="required">*</span><input id="wasteQuantity" type="number" min="0.1" step="0.1" required placeholder="e.g. 0.5"><small class="field-error" id="wasteQuantityError"></small></label><label>Reason<input id="wasteReason" maxlength="100" placeholder="e.g. Past best quality"></label></div>
+        <div class="form-actions"><button type="button" class="button button-quiet" id="wasteCancel">Cancel</button><button type="submit" class="button button-primary">Save waste entry <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
